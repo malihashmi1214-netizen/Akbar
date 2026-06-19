@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eid-e-Ghadeer & Mubahila Quiz App</title>
+    <style>
+        :root {
+            --primary-color: #00695c; /* Islamic Green */
+            --secondary-color: #b2dfdb;
+            --accent-color: #fdd835; /* Gold/Yellow */
+            --text-color: #333;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --correct-color: #2e7d32;
+            --wrong-color: #c62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300695c' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Container */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 20px;
+            position: relative;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        /* Header */
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Screens */
+        .screen {
+            padding: 20px;
+            display: none; /* Hidden by default */
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Start Screen */
+        .start-btn {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(253, 216, 53, 0.4);
+        }
+
+        /* Quiz Area */
+        .progress-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 12px 15px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--secondary-color);
+            border-color: var(--primary-color);
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--correct-color);
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--wrong-color);
+            color: var(--wrong-color);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* Feedback Message */
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        .feedback.show-correct {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .feedback.show-wrong {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .next-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: none; /* Hidden until answer */
+        }
+        
+        .next-btn:hover {
+            background: #004d40;
+        }
+
+        /* Result Screen */
+        .result-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 5px solid var(--accent-color);
+        }
+
+        .result-msg {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .stat-item h4 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .stat-item span {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Decoration */
+        .islamic-pattern {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Eid-e-Ghadeer & Mubahila</h1>
+        <p>Islamic Knowledge Quiz App</p>
+    </header>
+
+    <!-- Start Screen -->
+    <main id="start-screen" class="screen active">
+        <div class="islamic-pattern">☪</div>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2>Khushamdeed!</h2>
+            <p>Is quiz mein Eid-e-Ghadeer aur Eid-e-Mubahila ke baray mein <strong>100 Sawalat</strong> shamil hain.</p>
+            <p style="margin-top:10px; font-size: 0.9rem; color: #555;">Maloomat test karein apni.</p>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">Quiz Shuru Karein</button>
+    </main>
+
+    <!-- Quiz Screen -->
+    <main id="quiz-screen" class="screen">
+        <div class="progress-section">
+            <span id="question-count">Sawal: 1/100</span>
+            <span id="current-score">Score: 0</span>
+        </div>
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="question-box">
+            <p id="question-text" class="question-text">Yahan sawal aayega...</p>
+            <div id="options-container" class="options-grid">
+                <!-- Options buttons will be injected here -->
+            </div>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Aagla Sawal</button>
+    </main>
+
+    <!-- Result Screen -->
+    <main id="result-screen" class="screen">
+        <div class="result-card">
+            <div class="islamic-pattern">★</div>
+            <h2>Quiz Mukammal!</h2>
+            <p>Aapka final score yeh hai:</p>
+            
+            <div class="score-circle">
+                <span id="final-percentage">0%</span>
+            </div>
+
+            <p id="result-message" class="result-msg">Zabardast!</p>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <h4 id="total-correct">0</h4>
+                    <span>Sahi Jawab</span>
+                </div>
+                <div class="stat-item">
+                    <h4 id="total-wrong">0</h4>
+                    <span>Galat Jawab</span>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="restartQuiz()">Phir Se Koshish Karein</button>
+        </div>
+    </main>
+</div>
+
+<script>
+    // 100 MCQs Database: Mix of Ghadeer and Mubahila
+    const quizData = [
+        // --- Eid-e-Ghadeer ---
+        { q: "Eid-e-Ghadeer kis hijri saal mein manaya gaya?", options: ["5 Hijri", "10 Hijri", "8 Hijri", "12 Hijri"], a: 1 },
+        { q: "Eid-e-Ghadeer kis maheene mein aata hai?", options: ["Ramadan", "Muharram", "Zil-Hajj", "Rabi-ul-Awwal"], a: 2 },
+        { q: "Eid-e-Ghadeer kis date ko manaya jata hai?", options: ["10 Zil-Hajj", "12 Zil-Hajj", "18 Zil-Hajj", "25 Zil-Hajj"], a: 2 },
+        { q: "Ghadeer-e-Kum kahan hai?", options: ["Madinah", "Makkah", "Taif", "Kufa"], a: 1 },
+        { q: "Waqia-e-Ghadeer kis safar ke waqt hua?", options: ["Fatah Makkah", "Hajjat-ul-Wida", "Ghazwa Badar", "Ghazwa Uhud"], a: 1 },
+        { q: "Ghadeer ki Manzil ka maani kya hai?", options: ["Pani ki jaga", "Pahari ilaqa", "Jungle", "Sheher"], a: 0 },
+        { q: "Eid-e-Ghadeer ka sab se badi wazifa kya hai?", options: ["Roza rakhna", "Nawafil parhne ki raat", "Wilayat-e-Ali (A.S) ko tasleem karna", "Qurbani karna"], a: 2 },
+        { q: "Surah Al-Maidah ki konsi Ayat Ghadeer ki manasib mein nazil hui?", options: ["Ayat 3", "Ayat 5", "Ayat 55", "Ayat 67"], a: 3 },
+        { q: "Ayat 'Al-Yuma akmaltu lakum...' Ghadeer mein nazil hui?", options: ["Haan", "Nahi", "Mashhoor nahi", "Mubahila mein"], a: 0 },
+        { q: "Nabi (S.A.W.W) ne Ghadeer mein Hazrat Ali (A.S) ki beshumar maddad ki?", options: ["Haan", "Nahi", "Sirf dua ki", "Mushkilon mein"], a: 0 },
+        { q: "Ghadeer mein konsa 'Khatam-e-Nubuwwat' ka annoucement hua?", options: ["Kabhi nahi", "Ghadeer ke baad", "Ghadeer ke pehle", "Eid milad mein"], a: 1 },
+        { q: "Hazrat Ali (A.S) ko Ghadeer mein konsi mansab di gayi?", options: ["Wazir", "Qazi", "Wali (Moula)", "Sipah Salar"], a: 2 },
+        { q: "Ghadeer ka waqia kis saal mein hua?", options: ["10 Hijri", "11 Hijri", "9 Hijri", "8 Hijri"], a: 0 },
+        { q: "Jo shaks Ghadeer ki mubahila mein shamil hota toh fuzool?", options: ["Hussein (A.S)", "Ali (A.S)", "Abu Bakar", "Hassan (A.S)"], a: 2 },
+        { q: "Ghadeer mein kitne log hamshir hain?", options: ["Lakhon", "Hazaaron", "Kuch log", "Sirf Ahl-e-Bait"], a: 0 },
+        { q: "Eid-e-Ghadeer ka din Kis ka din hai?", options: ["Gham ka din", "Khushi ka din", "Aam din", "Jumeraat"], a: 1 },
+        { q: "Hazrat Salman Farsi (R.A) ne Ghadeer mein kia kiya?", options: ["Ghar chala gaya", "Khana banaya", "Maidan banaya", "Chup raha"], a: 2 },
+        { q: "Ghadeer mein Nabi (S.A.W.W) ne minbar par char baar kya irshad farmaya?", options: ["Salam", "Ali Moula hai", "Allah Akbar", "SubhanAllah"], a: 1 },
+        { q: "Surah Al-Maidah ayat 67 kis baat ka ishara hai?", options: ["Risalat poora karna", "Risalat ka darr mat karna", "Namaz parhna", "Roza rakhna"], a: 1 },
+        { q: "Ghadeer ke din konsi cheez sab se behtareen hai?", options: ["Dua", "Wilayat ki tasleemat", "Khana", "Sona"], a: 1 },
+        { q: "Ghadeer ki zameen kis qabilay ki thi?", options: ["Bani Khuza'a", "Quraish", "Bani Umayyah", "Ansar"], a: 0 },
+        { q: "Hadis-e-Saqalain kis din puri tarah tafsir hui?", options: ["Hajjat-ul-Wida", "Ghadeer", "Mubahila", "Fatah Makkah"], a: 1 },
+        { q: "Ghadeer mein sab se pehle kis ne bayat ki?", options: ["Hazrat Abu Bakr", "Hazrat Umar", "Hazrat Ali", "Hazrat Usman"], a: 1 },
+        { q: "Eid-e-Ghadeer par konsi amal mustahab hai?", options: ["Ghusl karna", "Roza rakhna", "Sadaqa dena", "Sab sawab"], a: 3 },
+        { q: "Ghadeer mein Nabi (S.A.W.W) ne Ali (A.S) ko apna kya farmaya?", options: ["Bhai", "Beti ka shohar", "Janasheen aur Maula", "Chacha"], a: 2 },
+        { q: "Waqia-e-Ghadeer kitne din Hajjat-ul-Wida ke baad hua?", options: ["2 din", "3 din", "18 din", "15 din"], a: 2 },
+        { q: "Jis din Ghadeer hua us din ka din kya kehte hain?", options: ["Juma", "Aruza", "Ghadeer", "Yum-e-Arafat"], a: 2 },
+        { q: "Hazrat Hassan (A.S) Ghadeer mein kis jagah the?", options: ["Ghar mein", "Nabi ke paas", "Baghal mein", "Baad mein aaye"], a: 1 },
+        { q: "Ghadeer ka maqsad kya tha?", options: ["Ali (A.S) ki intikhab", "Jung ki taiyari", "Khana pina", "Sawal jawab"], a: 0 },
+        { q: "Ghadeer mein konsa sawal ultiya gaya?", options: ["Kis ne tumhein zyada pasand kiya?", "Kaun banega Khalifa?", "Allah kahan hai?", "Maut kab aayegi?"], a: 0 },
+        { q: "Eid-e-Ghadeer ko kis ka Eid kehte hain?", options: ["Aal-e-Muhammad", "Banu Umayyah", "Kuffar", "Munafiqeen"], a: 0 },
+        { q: "Ghadeer mein Aayat-e-Tabligh nazil hui?", options: ["Haan", "Nahi", "Pehle hi hui thi", "Bad mein hui"], a: 0 },
+        { q: "Jo shaks Ali (A.S) ko na mana usay kya kehte hain?", options: ["Momin", "Kafir", "Nasibi", "Aalim"], a: 2 },
+        { q: "Ghadeer ka din kis maqsad ke liye intikhab hua?", options: ["Khushi ke liye", "Aza ke liye", "Imamat ke elaan ke liye", "Namaz ke liye"], a: 2 },
+        { q: "Eid-e-Ghadeer par namaz parhne ka sawab?", options: ["70 Hajj", "100 Hajj", "1000 Hajj", "Jannat"], a: 1 },
+        { q: "Ghadeer mein konsa sunnat amal kiya gaya?", options: ["Nikah", "Hajj", "Dua-e-Ghadeer", "Qurbani"], a: 2 },
+        { q: "Ghadeer ki manzil mein paani kyun tha?", options: ["Barish", "Nadi", "Charaha", "Falaj"], a: 2 },
+        { q: "Nabi (S.A.W.W) ne Ghadeer mein dua ki ke?", options: ["Ali (A.S) ko mohabbat dein", "Sab ko amir bana dein", "Sab ko kafir kar dein", "Kuch nahi"], a: 0 },
+        { q: "Eid-e-Ghadeer ko kis ne 'Azeem-ul-Ayad' kaha?", options: ["Nabi (S.A.W.W)", "Ali (A.S)", "Abu Lahab", "Jibreel"], a: 0 },
+        { q: "Surah Ma'arij mein konsi ayat Ghadeer ki nishani hai?", options: ["Ayat 1-2", "Ayat 28-37", "Ayat 40", "Ayat 50"], a: 1 },
+        { q: "Hazrat Umar ne Ghadeer mein Ali (A.S) ko kya kaha?", options: ["Mubarak ho", "Aban laka... Abu laka", "Khuda khair kare", "Shabash"], a: 1 },
+        { q: "Ghadeer mein total kitne ayat nazil hui?", options: ["Sirf 1", "2 se 3", "Bohot sari", "Koi nahi"], a: 2 },
+        { q: "Ghadeer ka waqia kis wadi mein hua?", options: ["Wadi-ul-Qura", "Wadi-e-Ram", "Wadi-e-Juhfa", "Wadi-e-Baida"], a: 2 },
+        { q: "Imam Zain-ul-Abedeen (A.S) ne Ghadeer ke baray mein kaha?", options: ["Chhota din hai", "Bohot bara din hai", "Khasus nahi", "Farz hai"], a: 1 },
+        { q: "Eid-e-Ghadeer ko konsi cheez banane ka din kehte hain?", options: ["Khana", "Biryani", "Meetha (Kheer etc)", "Bhindi"], a: 2 },
+        { q: "Wilaayat ke baghair Iman mukammal nahi?", options: ["Haan", "Nahi", "Farq nahi parhta", "Sirf namaaz se hota"], a: 0 },
+        { q: "Ghadeer kis mulk ke kareeb hai?", options: ["Pakistan", "Iran", "Saudi Arabia (Juhfa)", "Iraq"], a: 2 },
+        { q: "Ghadeer mein kitne log saleh thay?", options: ["Sab", "Sirf Ansar", "Sirf Muhajireen", "Kuch nahi"], a: 0 },
+        { q: "Jis ne Ghadeer ka din manaya usay kya milega?", options: ["Gham", "Azaab", "Khushi aur Jannat", "Bhook"], a: 2 },
+        { q: "Hadis-e-Manzelat Ghadeer se taaluq rakhti hai?", options: ["Nahi", "Haan", "Pehle hui", "Mubahila se"], a: 1 },
+        { q: "Ghadeer mein sab se pehle konsi cheez unki qabool hui?", options: ["Bayat", "Khana", "Sadaqah", "Hajj"], a: 0 },
+        { q: "Ghadeer ki tasbeeh kya hai?", options: ["SubhanAllah", "Alhamdulillah", "Allaho Akbar", "La Ilaha Illallah"], a: 2 },
+        { q: "Hazarat Ali (A.S) Ghadeer mein kahan baithey thay?", options: ["Zameen par", "Takht par", "Ghar mein", "Khushboo ke paas"], a: 0 },
+        { q: "Ghadeer ka manzar kis cheez se mana jata hai?", options: ["Barish", "Dhoom dham", "Saaz o sana", "Hijrat"], a: 2 },
+        { q: "Ayat-e-Ikmal konse din nazil hui?", options: ["Ghadeer", "Mubahila", "Mubahila se pehle", "Arafat"], a: 0 },
+        { q: "Eid-e-Ghadeer ko kis qisam ka din mana jata hai?", options: ["Shukriya ka din", "Azadi ka din", "Imamat ka din", "Jung ka din"], a: 2 },
+
+        // --- Eid-e-Mubahila ---
+        { q: "Mubahila kis qabilay ke sath hui?", options: ["Quraish", "Najran ke Nasara", "Yahood", "Makkan"], a: 1 },
+        { q: "Mubahila kis saal mein hui?", options: ["10 Hijri", "9 Hijri", "8 Hijri", "5 Hijri"], a: 0 },
+        { q: "Najran ka raja Mubahila ke liye Madinah aaya?", options: ["Haan", "Nahi", "Sirf farmaya", "Bhej message"], a: 1 },
+        { q: "Surah Al-e-Imran ki konsi ayat Mubahila ke liye nazil hui?", options: ["Ayat 55", "Ayat 61", "Ayat 103", "Ayat 110"], a: 1 },
+        { q: "Mubahila ka matlab kya hai?", options: ["Jung karna", "Ladnaarna", "Dua ke zariye azmaish lena", "Musalmani dena"], a: 2 },
+        { q: "Mubahila mein Nabi (S.A.W.W) ne kis shehr ko shamil kiya?", options: ["Sirf mardon ko", "Ahl-e-Bait ko", "Sahabon ko", "Sab Muslims ko"], a: 1 },
+        { q: "Ahl-e-Kisa Mubahila mein thay?", options: ["Nahi", "Haan", "Sirf Ali (A.S)", "Sirf Fatima (S.A)"], a: 1 },
+        { q: "Mubahila ke waqt Hasan (A.S) ki age kya thi?", options: ["Salana", "Bachay (Toddler)", "Jawan", "Boodhay"], a: 1 },
+        { q: "Mubahila mein Hazrat Ali (A.S) ka maqam?", options: ["Nafs-e-Rasool", "Sahabi", "Hamal", "Bodyguard"], a: 0 },
+        { q: "Mubahila ke waqt Hazrat Fatima (S.A) ka maqam?", options: ["Biwi", "Beti", "Nisa-e-Alam", "Khanum"], a: 2 },
+        { q: "Mubahila ke waqt Hazrat Hassan (A.S) aur Hussain (A.S) ka maqam?", options: ["Aabna", "Sab se chotay log", "Servants", "Students"], a: 0 },
+        { q: "Mubahila mein Najran ke delegation ne dekh kar kiya kiya?", options: ["Jung shuru kar di", "Bas mubahila ki", "Darr ke maane aur sulah kar li", "Bhag gaye"], a: 2 },
+        { q: "Mubahila ke baad Najran walon ne kya diya?", options: ["Jizya", "Sadqa", "Hadiya", "Kuch nahi"], a: 0 },
+        { q: "Hazrat Fatima (S.A) ne Mubahila mein kis chadar mein liye thay?", options: ["Safed", "Kali (Aba)", "Surkh", "Sonay ki"], a: 1 },
+        { q: "Surah Al-e-Imran ayat 61 ko kya kehte hain?", options: ["Ayat-e-Mubahila", "Ayat-e-Tatheer", "Ayat-e-Kursi", "Ayat-e-Noor"], a: 0 },
+        { q: "Mubahila se pehle Najran walon ne kya daawa kiya?", options: ["Allah ka beta hai", "Ali khudah hai", "Musalman hain", "Pagal hain"], a: 0 },
+        { q: "Mubahila kis jaga par hui?", options: ["Makkah", "Madinah (Baqee ke bahar)", "Kufa", "Taif"], a: 1 },
+        { q: "Jis din Mubahila hui usay kya kehte hain?", options: ["Yum-e-Mubahila", "Yum-e-Ghadeer", "Yum-e-Ashura", "Yum-e-Arafat"], a: 0 },
+        { q: "Mubahila mein Nabi (S.A.W.W) ne apna chehra kya kiya?", options: ["Chupaya", "Utha kar ghoomaya", "Bahir laga liya", "Dhoya"], a: 1 },
+        { q: "Najran ke bishop ne Mubahila ke waqt kaha?", options: ["Jang lo", "Yeh log hain jo kaafat barasenge", "Chalo wapas", "Musalman ho jao"], a: 1 },
+        { q: "Hazrat Ali (A.S) ne Mubahila mein kaha tha ke agar hum...", options: ["Jeet gaye to jannat", "Haar gaye to...", "Chup rahenge", "Dua karenge"], a: 1 },
+        { q: "Mubahila konsi qisam ki nishani hai?", options: ["Aqeeda Haqeeqi ka", "Jazbaati ka", "Jhagray ka", "Batware ka"], a: 0 },
+        { q: "Mubahila mein 'Hamza' walay kaun thay?", options: ["Quraysh", "Muhajireen", "Hassan/Hussain", "Yahood"], a: 2 },
+        { q: "Surah Al-e-Imran kis cheez ki tafseel hai?", options: ["Hazrat Maryam", "Hazrat Isa", "Hazrat Musa", "Hazrat Ibrahim"], a: 1 },
+        { q: "Mubahila ke baad kitne logon ne Islam qabool kiya?", options: ["Koi nahi", "Sab", "Sirf Raja", "Zaroori logon ne"], a: 3 }, // Some sources say later conversion
+        { q: "Mubahila ke waqt Anzaar ne kya kiya?", options: ["Mubahila mein thay", "Dekh rahe thay", "Sufaid poshak pehnayi", "Ghar gaye"], a: 1 },
+        { q: "Mubahila mein Hazrat Fatima (S.A) ki dua?", options: ["Khaana", "Shifa", "Faryaad", "Sukoon"], a: 2 },
+        { q: "Mubahila ka natija kya tha?", options: ["Jung", "Sulah (Treaty)", "Taat-ti", "Ghalat fami"], a: 1 },
+        { q: "Najran kahan hai?", options: ["Yaman ke qareeb", "Makkah", "Madinah", "Syria"], a: 0 },
+        { q: "Mubahila ke maqsad mein Allah ka azab nahi aaya?", options: ["Aaya tha", "Nahi aaya kyunke madne mann li", "Gaya tha", "Satah gaya"], a: 1 },
+        { q: "Eid-e-Mubahila ko konsa din mana jata hai?", options: ["24 Zil-Hajj", "25 Dhu al-Qi'dah", "10 Muharram", "12 Rabi"], a: 1 },
+        { q: "Mubahila mein Nabi (S.A.W.W) ne Alzar kya liye thay?", options: ["Talwar", "Kambal/Chadar", "Aasman", "Danda"], a: 1 },
+        { q: "Mubahila ke safar mein kis ne rasta dikhaya?", options: ["Jibreel", "Hazrat Ali", "Hazrat Salman", "Raqeeb"], a: 2 },
+        { q: "Ayat-e-Mubahila mein 'Hum aur Hamare Bachay' kis ki ishara hai?", options: ["Muslims", "Sahaba", "Ahl-e-Bait", "Quraysh"], a: 2 },
+        { q: "Mubahila ka din kya prove karta hai?", options: ["Muslims taqatwar thay", "Ahl-e-Bait ka fadail", "Najran rich thay", "Safar mushkil tha"], a: 1 },
+        { q: "Jis ne Mubahila ko jhootha kaha wo hai?", options: ["Kaafir", "Musalman", "Munafiq", "Aalim"], a: 2 },
+        { q: "Hazrat Isa (A.S) ki naql Mubahila mein kyun gayi?", options: ["Judaa karne ke liye", "Sulah ke liye", "Jang ke liye", "Sharab ke liye"], a: 1 },
+        { q: "Mubahila mein kitne log 'Ahl-e-Bait' thay?", options: ["2", "3", "4", "5"], a: 2 },
+        { q: "Mubahila ke waqt mausam kaisa tha?", options: ["Barish", "Sard", "Garma/Oont", "Hawa"], a: 2 },
+        { q: "Eid-e-Mubahila konsi tarah ka Eid hai?", options: ["Roza ka", "Aqeeda ka jeet ka", "Shadi ka", "Jahaz ka"], a: 1 },
+        { q: "Surah Al-e-Imran mein ayat 61 ke baad kya hua?", options: ["Ayat-e-Tatheer", "Ayat-e-Kursi", "Surah Fatiha", "Sajda"], a: 0 },
+        { q: "Mubahila ka din kis ka dil jeez tha?", options: ["Najran walon ka", "Musalmanon ka", "Kuffar ka", "Munafiqon ka"], a: 1 },
+        { q: "Mubahila mein Hazrat Ali (A.S) ne khud ko kaya kaha?", options: ["Main Ali hoon", "Main Nafs-e-Rasool hoon", "Main mazdoor hoon", "Main Aalim hoon"], a: 1 },
+        { q: "Mubahila se pehle kitne din munaqashah hui?", options: ["1 din", "3 din", "1 saal", "Kuch nahi"], a: 1 },
+        { q: "Mubahila ka waqia Quran mein kis surat hai?", options: ["Surah Bakarah", "Surah Imran", "Surah Nisa", "Surah Maidah"], a: 1 },
+        { q: "Mubahila mein kis ne pehle haath baraya?", options: ["Nabi (S.A.W.W)", "Hazrat Ali", "Hazrat Fatima", "Bachay"], a: 2 },
+        { q: "Eid-e-Mubahila par konsa kaam behtareen hai?", options: ["Shadi", "Dua for enemies", "Sona sona", "Tv dekhna"], a: 1 },
+        { q: "Najran ka delegation kis maqsad se aayi thi?", options: ["Sawaal jawab", "Deen ki daavat par behas", "Saudagar", "Talim"], a: 1 },
+        { q: "Mubahila ka asal maqsad kya tha?", options: ["Deed (Proof) e Haq", "Jung", "Loot maar", "Aazadi"], a: 0 },
+        { q: "Hazrat Ali (A.S) Mubahila mein pareshan thay?", options: ["Haan", "Nahi, mushtaq tha", "Bimar thay", "Ghar mein thay"], a: 1 }
+    ];
+
+    // State Variables
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    // DOM Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const feedback = document.getElementById('feedback');
+    const progressFill = document.getElementById('progress-fill');
+    const questionCountSpan = document.getElementById('question-count');
+    const currentScoreSpan = document.getElementById('current-score');
+    const finalPercentageSpan = document.getElementById('final-percentage');
+    const totalCorrectSpan = document.getElementById('total-correct');
+    const totalWrongSpan = document.getElementById('total-wrong');
+    const resultMessage = document.getElementById('result-message');
+
+    // Shuffle Array Function (Fisher-Yates)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Start Quiz
+    function startQuiz() {
+        score = 0;
+        currentQuestionIndex = 0;
+        shuffleArray(quizData); // Shuffle questions every time
+        startScreen.classList.remove('active');
+        quizScreen.classList.add('active');
+        loadQuestion();
+    }
+
+    // Load Question
+    function loadQuestion() {
+        const currentQ = quizData[currentQuestionIndex];
+        isAnswered = false;
+        
+        // Update UI text
+        questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+        questionCountSpan.textContent = `Sawal: ${currentQuestionIndex + 1}/${quizData.length}`;
+        currentScoreSpan.textContent = `Score: ${score}`;
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+        nextBtn.style.display = 'none';
+
+        // Update Progress Bar
+        const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+        progressFill.style.width = `${progressPercentage}%`;
+
+        // Render Options
+        optionsContainer.innerHTML = '';
+        currentQ.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = option;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    // Check Answer
+    function checkAnswer(selectedIndex, selectedBtn) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const currentQ = quizData[currentQuestionIndex];
+        const options = optionsContainer.children;
+
+        // Highlight Correct and Wrong
+        if (selectedIndex === currentQ.a) {
+            selectedBtn.classList.add('correct');
+            score++;
+            feedback.textContent = "Mashallah! Sahi Jawab";
+            feedback.classList.add('show-correct');
+        } else {
+            selectedBtn.classList.add('wrong');
+            options[currentQ.a].classList.add('correct'); // Show correct one
+            feedback.textContent = "Galat Jawab. Sahi Jawab green color mein hai.";
+            feedback.classList.add('show-wrong');
+        }
+
+        feedback.style.display = 'block';
+        currentScoreSpan.textContent = `Score: ${score}`;
+        
+        // Disable all buttons
+        Array.from(options).forEach(btn => btn.disabled = true);
+
+        // Show Next Button
+        nextBtn.style.display = 'block';
+        
+        // Change Next Button text if it's the last question
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.textContent = "Result Dekhein";
+        } else {
+            nextBtn.textContent = "Aagla Sawal";
+        }
+    }
+
+    // Next Question
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    // Show Result
+    function showResult() {
+        quizScreen.classList.remove('active');
+        resultScreen.classList.add('active');
+
+        const percentage = Math.round((score / quizData.length) * 100);
+        finalPercentageSpan.textContent = `${percentage}%`;
+        totalCorrectSpan.textContent = score;
+        totalWrongSpan.textContent = quizData.length - score;
+
+        if (percentage >= 80) {
+            resultMessage.textContent = "Bohot zabardast! Aapke ilmi faida bahut aala hai.";
+            resultMessage.style.color = "#2e7d32";
+        } else if (percentage >= 50) {
+            resultMessage.textContent = "Acha hai! Thori aur mehnat se behtar hoga.";
+            resultMessage.style.color = "#f57f17";
+        } else {
+            resultMessage.textContent = "Ghabrayein nahi, phir se koshish karein.";
+            resultMessage.style.color = "#c62828";
+        }
+    }
+
+    // Restart Quiz
+    function restartQuiz() {
+        resultScreen.classList.remove('active');
+        startQuiz();
+    }
+</script>
+
+</body>
+</html>
